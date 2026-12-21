@@ -91,8 +91,11 @@ class Game:
 
             elif event.type == SPAWN_ENEMY and not self.game_over:
                 enemy = Enemy()
+                speed_bonus = self.score // 50
+                enemy.speed += speed_bonus
                 self.enemies.add(enemy)
                 self.all_sprites.add(enemy)
+                #50점 오를 때마다 새로 나오는 적의 속도가 1씩 빨라지고, R키로 재시작하면 self.score가 0이 되면서 속도도 자연스럽게 처음 상태로 돌아갑니다
                 # TODO(F2): 스페이스 키를 누르면 self.player.shoot() 으로 총알을 만들어
                 #           self.bullets 와 self.all_sprites 두 그룹에 넣을 것. (게임 오버 중에는 쏘지 않게)
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.

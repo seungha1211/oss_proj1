@@ -62,6 +62,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.bombs = 1  # [추가] 폭탄 초기 개수
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -85,6 +86,13 @@ class Game:
                     if bullet:
                         self.bullets.add(bullet)
                         self.all_sprites.add(bullet)
+                elif event.key == pygame.K_b and not self.game_over:
+                    if self.bombs > 0:
+                        self.bombs -= 1
+                        removed = len(self.enemies)
+                        for enemy in list(self.enemies):
+                            enemy.kill()
+                        self.score += removed * SCORE_PER_ENEMY
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 elif event.key == pygame.K_r and self.game_over:
                     self.reset()
@@ -170,6 +178,7 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"score: {self.score}", self.font, WHITE, topleft=(10, 10))
+        self.draw_text(f"BOMB: {self.bombs}", self.font, YELLOW, midtop=(WIDTH // 2, 10))
         if self.game_over:
             self.draw_game_over()
         pygame.display.flip()
@@ -180,7 +189,7 @@ class Game:
         self.screen.blit(self.dark_shade, (0, 0))
         self.draw_text(TITLE, self.big_font, YELLOW, center=(cx, 150))
         self.screen.blit(self.player.image, self.player.image.get_rect(center=(cx, 270)))
-        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "R : Restart", "ESC : Quit")
+        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "B : Bomb", "R : Restart", "ESC : Quit")
         for i, line in enumerate(controls):
             self.draw_text(line, self.font, WHITE, center=(cx, 370 + i * 34))
         if pygame.time.get_ticks() // 500 % 2 == 0:  # 0.5초마다 깜빡임
